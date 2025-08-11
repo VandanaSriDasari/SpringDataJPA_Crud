@@ -1,0 +1,68 @@
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:aop="http://www.springframework.org/schema/aop"
+	xmlns:tx="http://www.springframework.org/schema/tx"
+	xmlns:jpa="http://www.springframework.org/schema/data/jpa"
+
+	xsi:schemaLocation="
+        http://www.springframework.org/schema/beans     
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.springframework.org/schema/context 
+        http://www.springframework.org/schema/context/spring-context.xsd
+        http://www.springframework.org/schema/aop 
+        http://www.springframework.org/schema/aop/spring-aop.xsd
+        http://www.springframework.org/schema/tx
+        http://www.springframework.org/schema/tx/spring-tx.xsd
+        http://www.springframework.org/schema/data/jpa
+        http://www.springframework.org/schema/data/jpa/spring-jpa.xsd">
+
+	<bean
+		class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">
+		<property name="location">
+			<value>classpath:com/dvs/resources/conn.properties</value> <!-- class path is requried when runing from web app -->
+		</property>
+	</bean>
+
+
+	<bean id="cst_DataSource"
+		class="org.springframework.jdbc.datasource.DriverManagerDataSource">
+		<property name="driverClassName" value="${driver}" />
+		<property name="url" value="${url}" />
+		<property name="username" value="${user}" />
+		<property name="password" value="${password}" />
+	</bean>
+
+	<bean id="entityManagerFactory"
+		class="org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean">
+		<property name="packagesToScan" value="com.dvs.entity"></property>
+		<property name="dataSource" ref="cst_DataSource"></property>
+		<property name="jpaVendorAdapter">
+			<bean
+				class="org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter">
+				<property name="showSql" value="true" />
+				<!-- Exporting DDL statement to database. Similar to hibernate.hbm2ddl.auto 
+					property -->
+				<property name="generateDdl" value="true" />
+				<!-- Generating optimized SQL statements for any of CRUD operations. -->
+				<property name="databasePlatform"
+					value="org.hibernate.dialect.MySQLDialect" />
+			</bean>
+		</property>
+
+	</bean>
+
+	<bean id="txManager"
+		class="org.springframework.orm.jpa.JpaTransactionManager">
+		<property name="entityManagerFactory"
+			ref="entityManagerFactory"></property>
+	</bean>
+
+	<tx:annotation-driven
+		transaction-manager="txManager"></tx:annotation-driven>
+
+	<jpa:repositories base-package="com.dvs.dao"
+		entity-manager-factory-ref="entityManagerFactory"
+		transaction-manager-ref="txManager">
+	</jpa:repositories>
+</beans>
